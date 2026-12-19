@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Love Tree 🌳 Ash & Sona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1026; font-family: 'Quicksand', system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+
+  .hud {
+    position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    width: min(92vw, 620px); text-align: center; pointer-events: none;
+    color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.35);
+  }
+  .names { font-family: 'Dancing Script', cursive; font-size: clamp(30px, 7vw, 52px); margin: 0; line-height: 1.1; }
+  .greet { font-size: clamp(13px, 3.4vw, 16px); opacity: .92; margin: 4px 0 12px; }
+  .clock {
+    display: flex; justify-content: center; gap: clamp(6px, 2vw, 12px); flex-wrap: wrap;
+  }
+  .unit {
+    background: rgba(255,255,255,.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.28); border-radius: 14px;
+    padding: 8px 4px 6px; min-width: clamp(48px, 13vw, 72px);
+  }
+  .unit b { display: block; font-size: clamp(20px, 5.5vw, 30px); font-variant-numeric: tabular-nums; }
+  .unit span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+  .since { font-size: 13px; margin-top: 10px; opacity: .9; }
+  .since span:not(:last-child)::after { content: ' · '; }
+  html, body, canvas { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (max-width: 560px) {
+    .since span { display: block; line-height: 1.5; }
+    .since span::after { content: '' !important; }
+    .since, .stage { font-size: 12px; }
+    .greet { margin-bottom: 10px; }
+    .unit { border-radius: 12px; padding: 6px 2px 5px; }
+    .unit span { font-size: 9.5px; }
+    .quote { bottom: max(34px, env(safe-area-inset-bottom)); }
+    .hint { left: 0; right: 0; text-align: center; bottom: max(8px, env(safe-area-inset-bottom)); }
+  }
+  .stage { font-size: 13px; margin-top: 2px; opacity: .9; }
+
+  .quote {
+    position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 20px) scale(.95); opacity: 0;
+    width: min(88vw, 460px); padding: 14px 20px; border-radius: 20px;
+    background: rgba(255,255,255,.92); color: #8a3b5c; text-align: center;
+    font-family: 'Dancing Script', cursive; font-size: clamp(20px, 5vw, 26px);
+    box-shadow: 0 10px 30px rgba(120,30,70,.25);
+    transition: opacity .7s ease, transform .7s cubic-bezier(.2,1.4,.4,1);
+    pointer-events: none;
+  }
+  .quote.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .quote::before { content: '💌'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 22px; }
+
+  .hint { position: fixed; right: 12px; bottom: 8px; color: rgba(255,255,255,.6); font-size: 11px; pointer-events: none; }
+
+  .gate {
+    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: linear-gradient(160deg, #ffd1dc, #f7a1c4 55%, #c86b9e);
+    transition: opacity .8s ease;
+  }
+  .gate.hide { opacity: 0; pointer-events: none; }
+  .gate form {
+    background: rgba(255,255,255,.9); border-radius: 24px; padding: 28px 24px; width: min(100%, 340px); text-align: center;
+    box-shadow: 0 20px 50px rgba(120,30,70,.3); color: #8a3b5c;
+  }
+  .gate h2 { font-family: 'Dancing Script', cursive; font-size: 36px; margin: 0 0 4px; }
+  .gate p { margin: 0 0 16px; font-size: 14px; }
+  .gate input {
+    width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid #f3b6cc; font: inherit; font-size: 16px;
+    text-align: center; outline: none; color: #8a3b5c; background: #fff;
+  }
+  .gate input:focus { border-color: #e0679a; }
+  .gate button {
+    margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 14px; font: inherit; font-size: 16px;
+    background: #e0679a; color: #fff; cursor: pointer;
+  }
+  .gate .err { min-height: 20px; margin-top: 10px; font-size: 13px; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <h1 class="names">Ash &amp; Sona 💕</h1>
+  <div class="greet" id="greet"></div>
+  <div class="clock">
+    <div class="unit"><b id="mo">0</b><span>months</span></div>
+    <div class="unit"><b id="d">0</b><span>days</span></div>
+    <div class="unit"><b id="h">00</b><span>hours</span></div>
+    <div class="unit"><b id="m">00</b><span>mins</span></div>
+    <div class="unit"><b id="s">00</b><span>secs</span></div>
+  </div>
+  <div class="since"><span>growing since our first text on 21 Aug 2026 💬</span><span>first met on 15 Oct 2026 🥰</span><span>she said yes on 1 Nov 2026 💍</span></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<div class="quote" id="quote"></div>
+<div class="hint">tap the tree 💗</div>
+
+<div class="gate" id="gate">
+  <form id="gateForm" autocomplete="off">
+    <h2>Welcome 💕</h2>
+    <p>This little garden is just for us.<br>What's the magic word?</p>
+    <input id="pwd" type="password" placeholder="password" autofocus>
+    <button type="submit">Open our garden 🌸</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+<script>
+(function () {
+  const HASH = '9a5a846499c7f4597a8430d1c3df5478d84160d89b68cdfebc4a847e213504d2';
+  const gate = document.getElementById('gate');
+  let ok = false; try { ok = localStorage.getItem('ourTreeOpen') === HASH; } catch (e) {}
+  if (ok) { gate.remove(); return; }
+  document.getElementById('gateForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const v = document.getElementById('pwd').value.trim().toLowerCase();
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex === HASH) {
+      try { localStorage.setItem('ourTreeOpen', HASH); } catch (e) {}
+      gate.classList.add('hide'); setTimeout(() => gate.remove(), 900);
+    } else {
+      const f = ev.target; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+      document.getElementById('err').textContent = 'Hmm, that\'s not it 🙈 try again';
+    }
+  });
+})();
+</script>
+
+<script>
+// ===== Config =====
+const START = new Date('2026-08-21T00:00:00+05:30');   // our first text
+const FULL_GROWN_DAYS = 3650;                           // tree reaches full size in ~10 years
+
+const QUOTES = [
+  "Every day with you is my favourite day 🌸",
+  "You + Me = a forever kind of story",
+  "Ash's favourite place? Next to Sona 💕",
+  "Our love grows a little more every second 🌱",
+  "You're my sunrise and my goodnight 🌅🌙",
+  "Home is wherever you are",
+  "I'd say yes again, a million times 💍",
+  "Sona, you're the best thing that ever happened to me",
+  "Roots deep, branches wide, love endless 🌳",
+  "You make ordinary moments magical ✨",
+  "Still falling for you, every single day",
+  "Two hearts, one tree 💞",
+  "You're my favourite notification 📱💗",
+  "Forever sounds just right with you",
+  "Ash + Sona = best team ever",
+  "My heart grows a leaf for every smile you give me 🍃",
+  "In a world full of people, I'll always choose you",
+  "Thank you for saying yes 💖",
+  "Our story is my favourite one",
+  "Let's grow old together, like this tree 🌳",
+  "You are my calm and my chaos, and I love both",
+  "Every heartbeat whispers your name",
+  "Chai tastes better with you ☕",
+  "Holding your hand is my favourite hobby 🤝",
+  "You're the reason I believe in love 💘",
+];
+
+// ===== Preview mode: ?year=2030 or ?date=2030-05-01 shows the tree at a future (or past) date =====
+const PREVIEW_OFFSET = (() => {
+  const q = new URLSearchParams(location.search);
+  const real = new Date();
+  let target = null;
+  if (q.get('date')) target = new Date(q.get('date') + 'T' + real.toTimeString().slice(0, 8));
+  else if (q.get('year')) { target = new Date(real); target.setFullYear(+q.get('year')); }
+  if (!target || isNaN(target)) return 0;
+  const tag = document.createElement('div');
+  tag.textContent = '🔮 Preview: ' + target.toDateString();
+  tag.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:5;color:#fff;font-size:12px;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:10px';
+  document.body.appendChild(tag);
+  return target - real;
+})();
+const getNow = () => new Date(Date.now() + PREVIEW_OFFSET);
+
+// ===== Time helpers =====
+function addMonths(d, n) { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; }
+function elapsed(now) {
+  if (now < START) return { months: 0, days: 0, h: 0, m: 0, s: 0, totalDays: 0 };
+  let months = (now.getFullYear() - START.getFullYear()) * 12 + (now.getMonth() - START.getMonth());
+  let anchor = addMonths(START, months);
+  if (anchor > now) { months--; anchor = addMonths(START, months); }
+  let rest = Math.floor((now - anchor) / 1000);
+  const days = Math.floor(rest / 86400); rest %= 86400;
+  const h = Math.floor(rest / 3600); rest %= 3600;
+  const m = Math.floor(rest / 60); const s = rest % 60;
+  return { months, days, h, m, s, totalDays: (now - START) / 86400000 };
+}
+const pad = n => String(n).padStart(2, '0');
+
+// Growth: fast at first, slows down later (log curve). 0.25 = sapling on day one, 1 = full tree.
+function growth(totalDays) {
+  const g = Math.log(1 + totalDays) / Math.log(1 + FULL_GROWN_DAYS);
+  return Math.min(1, 0.25 + 0.75 * g);
+}
+function stageName(g) {
+  if (g < 0.35) return 'a tiny sapling 🌱';
+  if (g < 0.5) return 'a little sprout reaching for the sky 🌿';
+  if (g < 0.65) return 'a young tree finding its branches 🌳';
+  if (g < 0.8) return 'a strong tree with deep roots 🌳';
+  if (g < 0.95) return 'a big beautiful tree 🌳💕';
+  return 'a grand old tree, just like our love 🌳✨';
+}
+
+// ===== Sky keyframes by local hour =====
+const SKY = [
+  [0,    '#0b1026', '#28264f'],
+  [4.8,  '#111838', '#38305e'],
+  [5.8,  '#5b4a8b', '#f6a5a0'],
+  [6.6,  '#f79aa8', '#ffd8a8'],
+  [8,    '#6cc4ff', '#d6f0ff'],
+  [16.5, '#5ab4f2', '#dff3ff'],
+  [17.6, '#ff8a6a', '#ffc58a'],
+  [18.6, '#8a4f8f', '#ff9a7a'],
+  [19.6, '#2a2457', '#6b4a7f'],
+  [20.6, '#0b1026', '#28264f'],
+  [24,   '#0b1026', '#28264f'],
+];
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+function skyAt(hour) {
+  for (let i = 0; i < SKY.length - 1; i++) {
+    const [h0, t0, b0] = SKY[i], [h1, t1, b1] = SKY[i + 1];
+    if (hour >= h0 && hour <= h1) { const t = (hour - h0) / (h1 - h0); return [mix(t0, t1, t), mix(b0, b1, t)]; }
+  }
+  return [SKY[0][1], SKY[0][2]];
+}
+function darkness(hour) { // 0 = full day, 1 = deep night
+  if (hour >= 7.5 && hour <= 17) return 0;
+  if (hour > 17 && hour < 20) return (hour - 17) / 3;
+  if (hour >= 20 || hour < 5) return 1;
+  return 1 - (hour - 5) / 2.5;
+}
+function phaseInfo(hour) {
+  if (hour >= 5 && hour < 7.5) return 'Sunrise 🌅 Good morning, Sona!';
+  if (hour >= 7.5 && hour < 12) return 'Morning ☀️ Have a lovely day, my love';
+  if (hour >= 12 && hour < 17) return 'Afternoon 🌤️ Thinking of you';
+  if (hour >= 17 && hour < 19.5) return 'Sunset 🌇 My favourite view is you';
+  if (hour >= 19.5 && hour < 22) return 'Evening 🌙 Can\'t wait to see you';
+  return 'Night ✨ Sweet dreams, Sona';
+}
+
+// ===== Seeded random (tree looks the same every visit) =====
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261101);
+const MAXD = 9;
+const LEAF_COLORS = ['#4caf50', '#66bb6a', '#81c784', '#43a047', '#7cb342', '#9ccc65'];
+const BLOSSOMS = ['#ff8fb1', '#ffb3c8', '#ff6f91'];
+
+function buildTree(depth) {
+  const node = { depth, len: depth === 0 ? 1 : 0.68 + R() * 0.14, ang: 0, kids: [], leaves: [], phase: R() * 6.28 };
+  if (depth > 0) node.ang = 0;
+  if (depth >= 2) {
+    const n = depth >= 6 ? 4 : 3;
+    for (let i = 0; i < n; i++) {
+      const blossom = R() < 0.18;
+      node.leaves.push({
+        a: (R() - 0.5) * 3, r: 0.3 + R() * 0.9, size: 0.7 + R() * 0.6,
+        color: blossom ? BLOSSOMS[(R() * 3) | 0] : LEAF_COLORS[(R() * LEAF_COLORS.length) | 0],
+        heart: blossom, rot: R() * 6.28,
+      });
+    }
+  }
+  if (depth < MAXD) {
+    const n = depth < 2 ? 2 : (R() < 0.35 ? 3 : 2);
+    for (let i = 0; i < n; i++) {
+      const kid = buildTree(depth + 1);
+      const spread = 0.35 + R() * 0.3;
+      kid.ang = n === 2 ? (i === 0 ? -spread : spread) : (i - 1) * (spread + 0.1) + (R() - 0.5) * 0.2;
+      node.kids.push(kid);
+    }
+  }
+  return node;
+}
+const TREE = buildTree(0);
+
+// ===== Canvas =====
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H, DPR;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+const stars = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random() * 0.65, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28 }));
+const fireflies = Array.from({ length: 22 }, () => ({ x: Math.random(), y: 0.55 + Math.random() * 0.35, p: Math.random() * 6.28, s: 0.3 + Math.random() * 0.7 }));
+let particles = [];
+
+function heartPath(x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.3);
+  ctx.bezierCurveTo(x, y, x - s * 0.5, y - s * 0.1, x - s * 0.5, y + s * 0.25);
+  ctx.bezierCurveTo(x - s * 0.5, y + s * 0.55, x, y + s * 0.75, x, y + s);
+  ctx.bezierCurveTo(x, y + s * 0.75, x + s * 0.5, y + s * 0.55, x + s * 0.5, y + s * 0.25);
+  ctx.bezierCurveTo(x + s * 0.5, y - s * 0.1, x, y, x, y + s * 0.3);
+  ctx.closePath();
+}
+
+let leafTips = [];
+function drawBranch(node, x, y, angle, base, g, t, dark) {
+  const grown = Math.max(0, Math.min(1, g * MAXD - node.depth));
+  if (grown <= 0) return;
+  const sway = Math.sin(t * 0.0009 + node.phase) * 0.012 * node.depth;
+  const a = angle + node.ang + sway;
+  const len = base * node.len * grown;
+  const x2 = x + Math.sin(a) * len, y2 = y - Math.cos(a) * len;
+  const w = Math.max(1, (5 + 26 * g) * Math.pow(0.7, node.depth));
+
+  ctx.strokeStyle = mix('#6d4c41', '#2e1f1a', dark * 0.6);
+  ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+
+  if (grown >= 1) for (const k of node.kids) drawBranch(k, x2, y2, a, base * node.len, g, t, dark);
+
+  const isTip = grown < 1 || node.depth === MAXD || g * MAXD - node.depth < 1.6;
+  if (node.leaves.length && (isTip || node.depth >= 4)) {
+    const ls = (6 + 6 * g) * Math.min(1, grown * 1.5);
+    for (const L of node.leaves) {
+      const lx = x2 + Math.cos(L.a) * ls * L.r * 1.4, ly = y2 + Math.sin(L.a) * ls * L.r * 1.4;
+      leafTips.push([lx, ly]);
+      ctx.fillStyle = L.color;
+      ctx.globalAlpha = 1 - dark * 0.35;
+      if (L.heart) { heartPath(lx, ly - ls * 0.5, ls * L.size * 1.1); ctx.fill(); }
+      else {
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(L.rot + Math.sin(t * 0.002 + L.rot) * 0.15);
+        ctx.beginPath(); ctx.ellipse(0, 0, ls * L.size * 0.75, ls * L.size * 0.4, 0, 0, 6.28); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+let treeBox = { x: 0, y: 0, r: 0 };
+function frame(t) {
+  const now = getNow();
+  const hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const dark = darkness(hour);
+  const e = elapsed(now);
+  const g = growth(e.totalDays);
+
+  // sky
+  const [top, bot] = skyAt(hour);
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, top); grd.addColorStop(1, bot);
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+  // stars
+  if (dark > 0.05) for (const s of stars) {
+    ctx.globalAlpha = dark * (0.5 + 0.5 * Math.sin(t * 0.002 + s.p));
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.28); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // sun (6 → 18.8) and moon (18.8 → 6)
+  const groundY = H * 0.84;
+  const arc = (p) => [W * (0.1 + 0.8 * p), groundY - Math.sin(p * Math.PI) * H * 0.62];
+  if (hour >= 5.6 && hour <= 19) {
+    const [sx, sy] = arc((hour - 5.6) / 13.4);
+    const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 90);
+    glow.addColorStop(0, 'rgba(255,240,180,.9)'); glow.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 90, 0, 6.28); ctx.fill();
+    ctx.fillStyle = hour < 7.5 || hour > 17 ? '#ffb46b' : '#fff3b0';
+    ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 6.28); ctx.fill();
+  }
+  if (hour >= 18.6 || hour <= 6.2) {
+    const p = hour >= 18.6 ? (hour - 18.6) / 11.6 : (hour + 5.4) / 11.6;
+    const [mx, my] = arc(p);
+    ctx.fillStyle = 'rgba(255,255,230,.15)'; ctx.beginPath(); ctx.arc(mx, my, 48, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.arc(mx, my, 24, 0, 6.28); ctx.fill();
+    ctx.fillStyle = top; ctx.beginPath(); ctx.arc(mx + 10, my - 6, 21, 0, 6.28); ctx.fill();
+  }
+
+  // hills
+  ctx.fillStyle = mix('#8bc34a', '#1f3a2a', dark);
+  ctx.beginPath(); ctx.moveTo(0, groundY + 10);
+  ctx.quadraticCurveTo(W * 0.25, groundY - 40, W * 0.5, groundY);
+  ctx.quadraticCurveTo(W * 0.75, groundY + 30, W, groundY - 20);
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.fillStyle = mix('#689f38', '#16291f', dark);
+  ctx.beginPath(); ctx.moveTo(0, groundY + 40);
+  ctx.quadraticCurveTo(W * 0.5, groundY - 10, W, groundY + 50);
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+
+  // tree
+  const tx = W / 2, ty = groundY + 18;
+  const hudBottom = document.querySelector('.hud').getBoundingClientRect().bottom;
+  const room = Math.max(H * 0.25, groundY - hudBottom - 10) / 3.3;   // keep the tree below the counter on phones
+  const base = Math.min(H * 0.17, W * 0.28, room) * (0.55 + 0.45 * g);
+  leafTips = [];
+  drawBranch(TREE, tx, ty, 0, base, g, t, dark);
+  treeBox = { x: tx, y: ty - base * 2, r: base * 2.4 };
+
+  // fireflies at night
+  if (dark > 0.3) for (const f of fireflies) {
+    const fx = (f.x * W + Math.sin(t * 0.0004 * f.s + f.p) * 40), fy = f.y * H + Math.cos(t * 0.0005 * f.s + f.p) * 25;
+    const a = dark * (0.4 + 0.6 * Math.abs(Math.sin(t * 0.0015 * f.s + f.p)));
+    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, 10);
+    fg.addColorStop(0, `rgba(255,245,150,${a})`); fg.addColorStop(1, 'rgba(255,245,150,0)');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, 6.28); ctx.fill();
+  }
+
+  // occasional falling heart from the tree
+  if (leafTips.length && Math.random() < 0.02) {
+    const [lx, ly] = leafTips[(Math.random() * leafTips.length) | 0];
+    particles.push({ x: lx, y: ly, vx: (Math.random() - 0.5) * 0.4, vy: 0.4 + Math.random() * 0.4, s: 8 + Math.random() * 6, life: 1, c: BLOSSOMS[(Math.random() * 3) | 0] });
+  }
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    p.x += p.vx + Math.sin(t * 0.003 + p.s) * 0.5; p.y += p.vy; p.vy += 0.004;
+    if (p.y > H * 0.9) p.life -= 0.03;
+    if (p.burst) p.life -= 0.012;
+    ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+    heartPath(p.x, p.y, p.s); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // HUD
+  document.getElementById('mo').textContent = e.months;
+  document.getElementById('d').textContent = e.days;
+  document.getElementById('h').textContent = pad(e.h);
+  document.getElementById('m').textContent = pad(e.m);
+  document.getElementById('s').textContent = pad(e.s);
+  document.getElementById('greet').textContent = phaseInfo(hour);
+  document.getElementById('stage').textContent =
+    `Day ${Math.floor(e.totalDays) + 1} · our love is ${stageName(g)}`;
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ===== Quotes =====
+const qEl = document.getElementById('quote');
+let lastQ = -1, qTimer;
+function showQuote() {
+  let i; do { i = (Math.random() * QUOTES.length) | 0; } while (i === lastQ);
+  lastQ = i;
+  qEl.classList.remove('show');
+  setTimeout(() => { qEl.textContent = QUOTES[i]; qEl.classList.add('show'); }, 400);
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { qEl.classList.remove('show'); qTimer = setTimeout(showQuote, 2500); }, 6500);
+}
+setTimeout(showQuote, 1500);
+
+// tap anywhere: burst of hearts + new quote
+cv.addEventListener('click', (ev) => {
+  for (let i = 0; i < 18; i++) {
+    const a = Math.random() * 6.28, sp = 1 + Math.random() * 3;
+    particles.push({ x: ev.clientX, y: ev.clientY, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, s: 8 + Math.random() * 10, life: 1, burst: true, c: BLOSSOMS[(Math.random() * 3) | 0] });
+  }
+  showQuote();
+});
+</script>
+</body>
+</html>
