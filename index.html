@@ -39,7 +39,8 @@
   .since span { white-space: nowrap; }
   html, body, canvas { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   @media (max-width: 560px) {
-    .since span { display: block; line-height: 1.5; }
+    .since span { display: block; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+    .hud { width: calc(100vw - 24px); }
     .since span::after { content: '' !important; }
     .since, .stage { font-size: 12px; }
     .greet { margin-bottom: 10px; }
