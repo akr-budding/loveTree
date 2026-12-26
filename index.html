@@ -5,96 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Love Tree 🌳 Ash & Sona</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='28' y='34' width='8' height='24' rx='3' fill='%236d4c41'/><circle cx='32' cy='24' r='18' fill='%234caf50'/><circle cx='20' cy='30' r='11' fill='%2366bb6a'/><circle cx='44' cy='30' r='11' fill='%2366bb6a'/><path d='M32 30c-3-5-10-3-9 2 1 4 9 9 9 9s8-5 9-9c1-5-6-7-9-2z' fill='%23ff6f91'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1026; font-family: 'Quicksand', system-ui, sans-serif; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
-
-  .hud {
-    position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-    width: min(92vw, 620px); text-align: center; pointer-events: none;
-    color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55), 0 2px 12px rgba(0,0,0,.35);
-    max-width: calc(100vw - 24px);
-  }
-  .names { font-family: 'Dancing Script', cursive; font-size: clamp(30px, 7vw, 52px); margin: 0; line-height: 1.1; }
-  .greet { font-size: clamp(13px, 3.4vw, 16px); opacity: .92; margin: 4px 0 12px; }
-  .clock {
-    display: flex; justify-content: center; gap: clamp(6px, 2vw, 12px); flex-wrap: wrap;
-  }
-  .unit {
-    background: rgba(255,255,255,.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(255,255,255,.28); border-radius: 14px;
-    padding: 8px 4px 6px; min-width: clamp(48px, 13vw, 72px);
-  }
-  .unit b { display: block; font-size: clamp(20px, 5.5vw, 30px); font-variant-numeric: tabular-nums; }
-  .unit span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
-  .since { font-size: 13px; margin-top: 10px; opacity: .9; }
-  .since span:not(:last-child)::after { content: ' · '; }
-  .since span { white-space: nowrap; }
-  html, body, canvas { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  @media (max-width: 560px) {
-    .since span { display: block; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
-    .hud { width: calc(100vw - 24px); }
-    .since span::after { content: '' !important; }
-    .since, .stage { font-size: 12px; }
-    .greet { margin-bottom: 10px; }
-    .unit { border-radius: 12px; padding: 6px 2px 5px; }
-    .unit span { font-size: 9.5px; }
-    .quote { bottom: max(34px, env(safe-area-inset-bottom)); }
-    .hint { bottom: max(8px, env(safe-area-inset-bottom)); }
-  }
-  .stage { font-size: 13px; margin-top: 2px; opacity: .9; }
-
-  .quote {
-    position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom));
-    transform: translate(-50%, 20px) scale(.95); opacity: 0;
-    width: min(88vw, 460px); padding: 14px 20px; border-radius: 20px;
-    background: rgba(255,255,255,.92); color: #8a3b5c; text-align: center;
-    font-family: 'Dancing Script', cursive; font-size: clamp(20px, 5vw, 26px);
-    box-shadow: 0 10px 30px rgba(120,30,70,.25);
-    transition: opacity .7s ease, transform .7s cubic-bezier(.2,1.4,.4,1);
-    pointer-events: none;
-  }
-  .quote.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  .quote::before { content: '💌'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 22px; }
-
-  .hint { position: fixed; right: 12px; bottom: 8px; color: rgba(255,255,255,.6); font-size: 11px; pointer-events: none; }
-  .leafnote { position: fixed; left: 12px; bottom: max(8px, env(safe-area-inset-bottom)); color: rgba(255,255,255,.75); font-size: 11px; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-
-  .gate {
-    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px;
-    background: linear-gradient(160deg, #ffd1dc, #f7a1c4 55%, #c86b9e);
-    transition: opacity .8s ease;
-  }
-  .gate.hide { opacity: 0; pointer-events: none; }
-  .gate form {
-    background: rgba(255,255,255,.9); border-radius: 24px; padding: 28px 24px; width: min(100%, 340px); text-align: center;
-    box-shadow: 0 20px 50px rgba(120,30,70,.3); color: #8a3b5c;
-  }
-  .gate h2 { font-family: 'Dancing Script', cursive; font-size: 36px; margin: 0 0 4px; }
-  .gate p { margin: 0 0 16px; font-size: 14px; }
-  .gate input {
-    width: 100%; padding: 12px 14px; border-radius: 14px; border: 2px solid #f3b6cc; font: inherit; font-size: 16px;
-    text-align: center; outline: none; color: #8a3b5c; background: #fff;
-  }
-  .gate input:focus { border-color: #e0679a; }
-  .gate button {
-    margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 14px; font: inherit; font-size: 16px;
-    background: #e0679a; color: #fff; cursor: pointer;
-  }
-  .gate .err { min-height: 20px; margin-top: 10px; font-size: 13px; }
-  .shake { animation: shake .4s; }
-  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+*{box-sizing:border-box}
+body{margin:0;background:#101329;color:#fff7ee;font:14px system-ui,sans-serif;overflow:hidden;--rose:#ffbdad;--serif:Georgia,'Times New Roman',serif}
+canvas,.gate{position:fixed;inset:0;width:100%;height:100%}
+canvas{cursor:pointer}
+.hud,.quote,.leafnote,.hint{position:fixed;pointer-events:none;text-shadow:0 2px 8px #13132999;transition:opacity .6s}
+body:has(.gate:not(.hide)) :is(.hud,.quote,.leafnote,.hint){opacity:0}
+.hud,.quote{left:50%;transform:translateX(-50%);width:min(96%,520px);text-align:center}
+.hud{top:max(4vh,env(safe-area-inset-top))}
+.names,h2{font:normal clamp(44px,8vh,84px)/1.12 var(--serif);letter-spacing:-.055em;margin:6px 0 2vh}
+em{font-weight:400;color:var(--rose)}
+.greet,.unit span,.gate small,.stage{font-size:10px;text-transform:uppercase;letter-spacing:.19em;font-weight:600}
+.greet,.gate small{color:#ffdbce}
+.clock,.since{display:flex;justify-content:center;margin:auto}
+.unit{width:18%;position:relative}
+.unit+.unit:before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:#ffffff40}
+.unit b{display:block;font:normal clamp(24px,4vh,40px) var(--serif);font-variant-numeric:tabular-nums}
+.unit span{font-size:9px;color:#eee6ff}
+.since{margin:2.6vh auto 1.7vh;max-width:440px}
+.since span{width:33.33%;position:relative;font-size:12px}
+.since span:before{content:'✦';display:block;color:#ffc5b4;margin-bottom:4px;line-height:12px}
+.since span+span:after{content:'';position:absolute;right:60%;top:6px;width:80%;height:1px;background:#ffd6c966}
+time{display:block;font:italic 16px var(--serif);margin-top:3px}
+.stage{font-size:9px;color:#ffe1cc}
+.leafnote,.hint{bottom:max(14px,env(safe-area-inset-bottom));font-size:11px;color:#eee8ff}
+.leafnote{left:3vw}.hint{right:3vw}
+.quote{bottom:max(46px,6vh);font:italic clamp(17px,2.6vh,25px) var(--serif);opacity:0;text-wrap:balance}
+.quote.show{opacity:1}
+.gate{z-index:10;display:grid;overflow:auto;padding:24px;transition:opacity .7s;background:radial-gradient(ellipse at center,#17132f6b,transparent 72%)}
+.gate.hide{opacity:0;pointer-events:none}
+form{margin:auto;width:min(100%,350px);text-align:center;text-shadow:0 2px 10px #20133755}
+form svg{display:block;margin:auto auto 18px;filter:drop-shadow(0 0 12px #ffbba070)}
+h2{font-size:clamp(46px,7vh,66px);margin:12px 0}
+form p{margin:0 0 26px;font:italic 19px var(--serif)}
+input,button{display:block;width:100%;height:52px;border-radius:30px;text-align:center;font:inherit}
+input{background:#15163166;border:1px solid #ffe7df85;color:white;font-size:16px}
+input::placeholder{color:#f6ebffcc;font-size:14px}
+input:focus-visible,button:focus-visible{outline:2px solid #ffe0bd;outline-offset:3px}
+button{margin-top:12px;background:linear-gradient(105deg,#ffdbc0,#ffada7);border:none;color:#381f36;font-weight:650;cursor:pointer;box-shadow:0 8px 30px #37143b33;transition:transform .2s}
+button:hover{transform:translateY(-2px)}
+.err{height:30px;padding-top:10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@media(max-width:560px){
+.names{font-size:clamp(42px,13vw,60px)}.unit span,.stage{font-size:8px}.since span,.leafnote,.hint{font-size:10px}time{font-size:14px}.quote{width:90%}
+}
+@media(max-height:610px){
+.hud{top:8px}.names{font-size:32px;margin:2px}.since{margin:6px auto}.since span:before,.since span+span:after,.stage{display:none}time{display:inline;margin-left:4px;font-size:12px}.quote{bottom:25px;font-size:15px}.leafnote,.hint{bottom:5px}
+}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div class="hud">
-  <h1 class="names">Ash &amp; Sona 💕</h1>
   <div class="greet" id="greet"></div>
+  <h1 class="names">Ash <em>&amp;</em> Sona</h1>
   <div class="clock">
     <div class="unit"><b id="mo">0</b><span>months</span></div>
     <div class="unit"><b id="d">0</b><span>days</span></div>
@@ -102,21 +69,28 @@
     <div class="unit"><b id="m">00</b><span>mins</span></div>
     <div class="unit"><b id="s">00</b><span>secs</span></div>
   </div>
-  <div class="since"><span>growing since our first text on 21 Aug 2026 💬</span><span>first met on 15 Oct 2026 🥰</span><span>she said yes on 1 Nov 2026 💍</span></div>
+  <div class="since"><span>First text<time>21 Aug 2026</time></span><span>First meeting<time>15 Oct 2026</time></span><span>She said yes<time>1 Nov 2026</time></span></div>
   <div class="stage" id="stage"></div>
 </div>
 
 <div class="quote" id="quote"></div>
-<div class="hint">tap the tree 💗</div>
-<div class="leafnote">🍃 each leaf = one day passed</div>
+<div class="hint">Tap the tree ♡</div>
+<div class="leafnote">Each leaf = one day passed</div>
 
 <div class="gate" id="gate">
   <form id="gateForm" autocomplete="off">
-    <h2>Welcome 💕</h2>
-    <p>This little garden is just for us.<br>What's the magic word?</p>
-    <input id="pwd" type="password" placeholder="password" autofocus>
-    <button type="submit">Open our garden 🌸</button>
-    <div class="err" id="err"></div>
+    <svg width="106" height="98" viewBox="0 0 106 98" fill="none" stroke="#ffdcbe" stroke-width="1.5" aria-hidden="true">
+      <circle cx="53" cy="49" r="44" stroke-opacity=".38"/>
+      <path d="M53 82V45M53 73Q29 75 26 53Q49 53 53 73ZM53 62Q56 44 77 45Q74 62 53 62Z"/>
+      <path fill="#ffb3a5" stroke="none" d="M53 48C46 42 30 31 39 23Q46 17 53 26Q60 17 67 23C76 31 60 42 53 48"/>
+      <path d="M13 21v14M6 28h14M91 65v12M85 71h12M81 12v8M77 16h8"/>
+    </svg>
+    <small>Ash &amp; Sona</small>
+    <h2>Our <em>garden</em></h2>
+    <p>A little world for the two of us.</p>
+    <input id="pwd" aria-label="Magic word" type="password" placeholder="Enter the magic word" required>
+    <button type="submit">Open our garden &nbsp; →</button>
+    <div class="err" id="err" role="status"></div>
   </form>
 </div>
 <script>
@@ -221,17 +195,17 @@ function stageName(g) {
 
 // ===== Sky keyframes by local hour =====
 const SKY = [
-  [0,    '#0b1026', '#28264f'],
-  [4.8,  '#111838', '#38305e'],
+  [0,    '#0b1026', '#ffb391'],
+  [4.8,  '#111838', '#d58ca0'],
   [5.8,  '#5b4a8b', '#f6a5a0'],
   [6.6,  '#f79aa8', '#ffd8a8'],
   [8,    '#6cc4ff', '#d6f0ff'],
   [16.5, '#5ab4f2', '#dff3ff'],
   [17.6, '#ff8a6a', '#ffc58a'],
   [18.6, '#8a4f8f', '#ff9a7a'],
-  [19.6, '#2a2457', '#6b4a7f'],
-  [20.6, '#0b1026', '#28264f'],
-  [24,   '#0b1026', '#28264f'],
+  [19.6, '#2a2457', '#ff998e'],
+  [20.6, '#0b1026', '#ffb391'],
+  [24,   '#0b1026', '#ffb391'],
 ];
 function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
@@ -336,7 +310,7 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 const stars = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random() * 0.65, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28 }));
-const fireflies = Array.from({ length: 22 }, () => ({ x: Math.random(), y: 0.55 + Math.random() * 0.35, p: Math.random() * 6.28, s: 0.3 + Math.random() * 0.7 }));
+const fireflies = Array.from({ length: 22 }, () => ({ x: Math.random(), y: 0.55 + Math.random() * 0.28, p: Math.random() * 6.28, s: 0.3 + Math.random() * 0.7 }));
 let particles = [];
 
 function heartPath(x, y, s) {
@@ -439,10 +413,58 @@ function updateFlocks(t, dark) {
   }
 }
 
+// ===== Faraway Earth =====
+const CONTINENTS = [   // [longitude 0..1, latitude -1..1, width, height]
+  [0.05, -0.35, 0.10, 0.35], [0.12, 0.35, 0.07, 0.40], [0.38, -0.30, 0.09, 0.25],
+  [0.42, 0.20, 0.08, 0.45], [0.60, -0.40, 0.20, 0.30], [0.70, 0.05, 0.06, 0.20],
+  [0.82, 0.45, 0.08, 0.18], [0.55, -0.85, 0.35, 0.12],
+];
+function drawEarth(t, dark) {
+  const r = Math.max(14, Math.min(W, H) * 0.035);
+  const hud = document.querySelector('.hud').getBoundingClientRect();
+  let ex = W * 0.86, ey = H * 0.13;
+  if (hud.right > ex - r * 2.5) { ex = W * 0.84; ey = hud.bottom + r * 2.5; }   // phones: tuck it below the text
+  ctx.save();
+  ctx.globalAlpha = 0.35 + 0.65 * dark;
+  // atmosphere glow
+  const halo = ctx.createRadialGradient(ex, ey, r * 0.9, ex, ey, r * 1.9);
+  halo.addColorStop(0, 'rgba(120,190,255,.45)'); halo.addColorStop(1, 'rgba(120,190,255,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(ex, ey, r * 1.9, 0, 6.28); ctx.fill();
+  // ocean
+  ctx.beginPath(); ctx.arc(ex, ey, r, 0, 6.28); ctx.clip();
+  const sea = ctx.createRadialGradient(ex - r * 0.4, ey - r * 0.4, r * 0.1, ex, ey, r);
+  sea.addColorStop(0, '#5ab0ff'); sea.addColorStop(1, '#1b4f9c');
+  ctx.fillStyle = sea; ctx.fillRect(ex - r, ey - r, r * 2, r * 2);
+  // continents drifting with the spin (one turn ≈ 2 minutes)
+  const spin = (t / 120000) % 1;
+  ctx.fillStyle = '#5fbf6a';
+  for (const [lon, lat, w, h] of CONTINENTS) {
+    for (const k of [0, 1]) {
+      const p = ((lon + spin + k) % 2) - 1;              // -1..1 across the visible face
+      if (p < -1.2 || p > 1.2) continue;
+      const x = ex + Math.sin(p * Math.PI / 2) * r, y = ey + lat * r * 0.9;
+      const squash = Math.cos(p * Math.PI / 2);            // narrower near the edges
+      ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, w * r * 2 * squash), h * r, 0, 0, 6.28); ctx.fill();
+    }
+  }
+  // clouds
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  for (let i = 0; i < 4; i++) {
+    const p = (((i * 0.27 + spin * 1.4) % 2) + 2) % 2 - 1;
+    ctx.beginPath(); ctx.ellipse(ex + Math.sin(p * Math.PI / 2) * r, ey + (i - 1.5) * r * 0.45, r * 0.35 * Math.cos(p * Math.PI / 2) + 0.5, r * 0.07, 0, 0, 6.28); ctx.fill();
+  }
+  // night side shadow
+  const shade = ctx.createLinearGradient(ex - r, ey - r, ex + r, ey + r);
+  shade.addColorStop(0, 'rgba(0,0,20,0)'); shade.addColorStop(0.55, 'rgba(0,0,20,0)'); shade.addColorStop(1, 'rgba(0,0,20,.65)');
+  ctx.fillStyle = shade; ctx.fillRect(ex - r, ey - r, r * 2, r * 2);
+  ctx.restore();
+}
+
 let treeBox = { x: 0, y: 0, r: 0 };
 function frame(t) {
   const now = getNow();
-  const hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const locked = !!document.querySelector('.gate:not(.hide)');
+  const hour = locked ? 22 : now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   const dark = darkness(hour);
   const e = elapsed(now);
   const g = growth(e.totalDays);
@@ -452,7 +474,11 @@ function frame(t) {
   // sky
   const [top, bot] = skyAt(hour);
   const grd = ctx.createLinearGradient(0, 0, 0, H);
-  grd.addColorStop(0, top); grd.addColorStop(1, bot);
+  grd.addColorStop(0, mix('#164164','#0c102b',dark));
+  grd.addColorStop(.38, mix('#396999','#343361',dark));
+  grd.addColorStop(.65, mix('#87b8cd','#92628a',dark));
+  grd.addColorStop(.83, bot);
+  grd.addColorStop(1, bot);
   ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
 
   // stars
@@ -461,6 +487,9 @@ function frame(t) {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.28); ctx.fill();
   }
   ctx.globalAlpha = 1;
+
+  // a tiny Earth far away in the sky (slowly spinning; brighter at night, faint by day)
+  if(!locked) drawEarth(t, dark);
 
   // sun (6 → 18.8) and moon (18.8 → 6)
   const groundY = H * 0.84;
@@ -476,28 +505,46 @@ function frame(t) {
   }
   if (hour >= 18.6 || hour <= 6.2) {
     const p = hour >= 18.6 ? (hour - 18.6) / 11.6 : (hour + 5.4) / 11.6;
-    const [mx, my] = arc(p);
-    ctx.fillStyle = 'rgba(255,255,230,.15)'; ctx.beginPath(); ctx.arc(mx, my, 48, 0, 6.28); ctx.fill();
-    ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.arc(mx, my, 24, 0, 6.28); ctx.fill();
-    ctx.fillStyle = top; ctx.beginPath(); ctx.arc(mx + 10, my - 6, 21, 0, 6.28); ctx.fill();
+    const [mx, my] = locked ? [W*.82,H*.17] : arc(p);
+    const moonGlow=ctx.createRadialGradient(mx,my,10,mx,my,48);
+    moonGlow.addColorStop(0,'#fff5c94d');moonGlow.addColorStop(1,'#fff5c900');
+    ctx.fillStyle=moonGlow; ctx.beginPath(); ctx.arc(mx, my, 48, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.arc(mx,my,24,-1.65,1.08,true); ctx.bezierCurveTo(mx-12,my+16,mx-16,my-11,mx-2,my-24);ctx.fill();
+
   }
 
-  // hills
-  ctx.fillStyle = mix('#8bc34a', '#1f3a2a', dark);
-  ctx.beginPath(); ctx.moveTo(0, groundY + 10);
-  ctx.quadraticCurveTo(W * 0.25, groundY - 40, W * 0.5, groundY);
-  ctx.quadraticCurveTo(W * 0.75, groundY + 30, W, groundY - 20);
-  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-  ctx.fillStyle = mix('#689f38', '#16291f', dark);
-  ctx.beginPath(); ctx.moveTo(0, groundY + 40);
-  ctx.quadraticCurveTo(W * 0.5, groundY - 10, W, groundY + 50);
-  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  // Layered ridges and evergreen silhouettes
+  for(let layer=0; layer<4; layer++){
+    const yAt=x=>H*(.78+layer*.037-.12*Math.pow(Math.abs(x/W-.5)*2,1.6)
+      +.022*Math.sin(x/W*13+layer*4)+.008*Math.cos(x/W*32+layer));
+    ctx.fillStyle=mix(['#748ead','#4e7886','#275b62','#133340'][layer],
+      ['#79587d','#483d68','#29284c','#171931'][layer],dark);
+    ctx.beginPath();ctx.moveTo(0,H);
+    for(let x=0;x<=W+3;x+=3)ctx.lineTo(x,yAt(x));
+    ctx.lineTo(W,H);ctx.fill();
+    if(layer<2)continue;
+    for(let x=0;x<W+10;x+=5){
+      const h=(.02+.065*Math.abs(2*x/W-1)) * H * (.65+.35*Math.sin(x*73.17+layer));
+      const y=yAt(x)+4;
+      ctx.beginPath();
+      for(let j=0;j<3;j++){
+        const r=h*(.16-j*.027),base=y-h*j*.26;
+        ctx.moveTo(x-r,base);ctx.lineTo(x,base-h*.49);ctx.lineTo(x+r,base);
+      }
+      ctx.fill();
+    }
+  }
+  const meadow=ctx.createLinearGradient(0,groundY,0,H);
+  meadow.addColorStop(0,mix('#285452','#272440',dark));meadow.addColorStop(1,'#0a1122');
+  ctx.fillStyle=meadow;ctx.beginPath();ctx.moveTo(0,H);
+  ctx.quadraticCurveTo(W*.5,H*.66,W,H);ctx.fill();
+  if(locked){requestAnimationFrame(frame);return;}
 
   // tree
   const tx = W / 2, ty = groundY + 18;
   const hudBottom = document.querySelector('.hud').getBoundingClientRect().bottom;
-  const room = Math.max(H * 0.25, groundY - hudBottom - 10) / 3.3;   // keep the tree below the counter on phones
-  const base = Math.min(H * 0.17, W * 0.28, room) * (0.55 + 0.45 * g);
+  const room = Math.max(60, groundY - hudBottom - 10) / (3.3 + .55*g);   // keep the tree below the counter on phones
+  const base = Math.min(H * 0.17, W * (0.29 - .075*g), room) * (0.55 + 0.45 * g);
   leafTips = []; perch = null;
   drawBranch(TREE, tx, ty, 0, base, g, t, dark);
   treeBox = { x: tx, y: ty - base * 2, r: base * 2.4 };
@@ -525,7 +572,7 @@ function frame(t) {
   if (dark > 0.3) for (const f of fireflies) {
     const fx = (f.x * W + Math.sin(t * 0.0004 * f.s + f.p) * 40), fy = f.y * H + Math.cos(t * 0.0005 * f.s + f.p) * 25;
     const a = dark * (0.4 + 0.6 * Math.abs(Math.sin(t * 0.0015 * f.s + f.p)));
-    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, 10);
+    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, 6);
     fg.addColorStop(0, `rgba(255,245,150,${a})`); fg.addColorStop(1, 'rgba(255,245,150,0)');
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, 6.28); ctx.fill();
   }
@@ -546,14 +593,22 @@ function frame(t) {
   ctx.globalAlpha = 1;
 
   // HUD
+  if (frame.second !== +now - now.getMilliseconds()) {
+  frame.second=+now-now.getMilliseconds();
   document.getElementById('mo').textContent = e.months;
   document.getElementById('d').textContent = e.days;
   document.getElementById('h').textContent = pad(e.h);
   document.getElementById('m').textContent = pad(e.m);
   document.getElementById('s').textContent = pad(e.s);
-  document.getElementById('greet').textContent = phaseInfo(hour);
-  document.getElementById('stage').innerHTML =
-    `Day ${N} · ${LEAVES} leaves, one for every day 🍃<br>our love is ${stageName(g)}`;
+  document.getElementById('greet').textContent = phaseInfo(hour).split(' ').slice(2).join(' ');
+  const stage=document.getElementById('stage');
+  stage.textContent = 'Day '+N+'  ·  '+LEAVES+' leaves';
+  stage.title=stageName(g);
+  const caption=document.createElement('div');
+  caption.style.cssText='font:italic 14px Georgia,serif;text-transform:none;letter-spacing:0;margin-top:5px;color:#fff3eb';
+  caption.textContent='Our love is '+stage.title.replace(/[^a-z, ]/gi,'').trim();
+  stage.append(caption);
+  }
 
   requestAnimationFrame(frame);
 }
